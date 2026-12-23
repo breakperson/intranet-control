@@ -1,0 +1,15 @@
+{
+  "name": "robot-location-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "description": "A draggable dashboard for monitoring robot connectivity",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  }
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>机器人在线监控</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <section class="login-screen" id="login-screen" hidden>
+      <form class="login-card" id="login-form">
+        <span class="login-mark" aria-hidden="true">R</span>
+        <p class="eyebrow">ROBOT FLEET</p>
+        <h1>机器人在线监控</h1>
+        <p class="login-description" id="login-description"></p>
+        <p class="login-platform" id="login-platform" aria-live="polite"></p>
+        <label for="login-username">账号</label>
+        <input id="login-username" name="username" autocomplete="username" required />
+        <label for="login-password">密码</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <p class="login-error" id="login-error" role="alert"></p>
+        <button class="button-primary" type="submit">登录</button>
+      </form>
+    </section>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="机器人监控首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 4v5m-8 7h16M8 16v8h16v-8M12 24v4m8-4v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="16" cy="5" r="2" fill="currentColor" />
+              <circle cx="12" cy="16" r="1.5" fill="currentColor" />
+              <circle cx="20" cy="16" r="1.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>机器人监控</strong><small>ROBOT FLEET</small></span>
+        </a>
+
+        <div class="sidebar-section" id="robot-types-section">
+          <p class="section-label">机器人类型 <span>拖拽添加</span></p>
+          <div class="robot-types" id="robot-types"></div>
+          <p class="sidebar-hint">点击机器人类型可直接添加；也可拖到画布中的目标位置。添加后设置 IP 和连接信息。</p>
+        </div>
+
+        <div class="sidebar-bottom">
+          <span class="connection-dot"></span>
+          <span>服务器共享监控</span>
+          <span class="connection-state">已就绪</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">FLEET OVERVIEW</p>
+            <h1>机器人在线监控</h1>
+            <p class="subtitle" id="dashboard-description">服务器共享设备清单；远程桌面由本机客户端打开。</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="signed-in-user" id="signed-in-user"></span>
+            <button class="button-secondary" id="user-management-button" type="button" hidden>用户管理</button>
+            <button class="button-secondary" id="logout-button" type="button">退出登录</button>
+          </div>
+        </header>
+
+        <section class="summary" aria-label="监控概览">
+          <article class="summary-card">
+            <span class="summary-icon icon-total" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="7" width="14" height="13" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v3m-3 6h.01M15 13h.01M9 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="4" r="1" fill="currentColor"/></svg>
+            </span>
+            <span class="summary-copy"><span>机器人总数</span><strong id="total-count">0</strong></span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-icon icon-online" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="summary-copy"><span>在线设备</span><strong id="online-count">0</strong></span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-icon icon-offline" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span class="summary-copy"><span>离线设备</span><strong id="offline-count">0</strong></span>
+          </article>
+        </section>
+        <section class="type-summary-section" aria-label="各类型设备统计">
+          <h2>各类型设备统计</h2>
+          <div class="type-summary" id="type-summary"></div>
+        </section>
+
+        <section class="workspace-panel">
+          <div class="canvas-toolbar">
+            <div class="canvas-title"><span class="canvas-title-icon">✳</span><div><h2>监控画布</h2></p></div></div>
+            <div class="canvas-actions">
+              <span class="last-check" id="last-check">等待首次检测</span>
+              <button class="refresh-button" id="refresh-button" type="button" title="立即检测全部机器人">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.5 6.5V3m0 3.5H13M3.5 13.5V17m0-3.5H7m9.2-6.1A6.5 6.5 0 0 0 5 5.3L3.5 7m13 6-1.5 1.7A6.5 6.5 0 0 1 4 12.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                立即检测
+              </button>
+            </div>
+            <div class="canvas-tools">
+              <div class="zoom-tools" aria-label="画布缩放">
+                <button class="zoom-button" id="zoom-out" type="button" aria-label="缩小画布" title="缩小">−</button>
+                <input id="zoom-slider" type="range" min="0.1" max="200" step="0.1" value="100" aria-label="画布缩放比例" />
+                <output id="zoom-label" for="zoom-slider">100%</output>
+                <button class="zoom-button" id="zoom-in" type="button" aria-label="放大画布" title="放大">+</button>
+                <button class="zoom-reset" id="zoom-reset" type="button">重置</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas" id="canvas" aria-label="机器人监控画布">
+            <div class="canvas-world" id="canvas-world">
+              <div class="canvas-layer" id="canvas-layer">
+                <div class="snap-guides" id="snap-guides" aria-hidden="true">
+                  <span class="snap-guide snap-guide-x"></span>
+                  <span class="snap-guide snap-guide-y"></span>
+                </div>
+              </div>
+            </div>
+            <div class="canvas-empty" id="canvas-empty">
+              <span class="empty-graphic" aria-hidden="true">
+                <svg viewBox="0 0 88 72" fill="none"><rect x="20" y="18" width="48" height="42" rx="10" fill="#F1F4FA" stroke="#D7DEEB" stroke-width="2"/><path d="M44 9v9m-9 14h.1m17 0h.1M35 46h18" stroke="#8794AA" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="8" r="3" fill="#6679F7"/><path d="M10 28v21m68-21v21M29 60v7m30-7v7" stroke="#A8B3C5" stroke-width="2.5" stroke-linecap="round"/></svg>
+              </span>
+              <strong>画布还是空的</strong>
+              <span>点击左侧机器人类型添加，或将其拖到画布中</span>
+            </div>
+          </div>
+          <div class="canvas-footer">
+            <span><span class="footer-dot"></span>在线状态由 ICMP Ping 检测</span>
+            <span>每台设备超时 1 秒 · 每分钟自动检测</span>
+          </div>
+        </section>
+
+        <footer class="page-footer">设备清单、位置和连接凭据统一保存在服务器</footer>
+      </main>
+    </div>
+
+    <dialog class="ip-dialog" id="ip-dialog">
+      <form method="dialog" id="ip-form">
+        <div class="dialog-icon" aria-hidden="true">⌁</div>
+        <h2 id="dialog-title">设置机器人 RDP 连接</h2>
+        <label for="robot-number-input">机器人编号（备注）</label>
+        <input id="robot-number-input" name="robotNumber" type="text" autocomplete="off" maxlength="64" placeholder="例如：R-001" />
+        <label for="ip-input">机器人 IP:端口</label>
+        <input id="ip-input" name="ip" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.10:3389 或 [IPv6]:3389" required />
+        <label for="username-input">RDP 用户名</label>
+        <input id="username-input" name="username" type="text" autocomplete="username" maxlength="256" required />
+        <label for="password-input">RDP 密码</label>
+        <input id="password-input" name="password" type="password" autocomplete="new-password" maxlength="1024" />
+        <p class="dialog-error" id="dialog-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button-secondary" id="cancel-dialog" type="button">取消</button>
+          <button class="button-primary" type="submit">保存配置</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="user-dialog" id="user-dialog" aria-labelledby="user-dialog-title">
+      <h2 id="user-dialog-title">用户管理</h2>
+      <p class="user-dialog-description">操作用户可检测和远程连接；只读用户可查看机器人位置、IP 和在线状态并检测清单中的设备，但不能远程连接。</p>
+      <form id="user-form">
+        <label for="user-username">用户名</label>
+        <input id="user-username" name="username" type="text" autocomplete="off" minlength="2" maxlength="64" required />
+        <label for="new-user-role">用户类型</label>
+        <select id="new-user-role" name="role">
+          <option value="operator">操作用户（检测和远程连接）</option>
+          <option value="viewer">只读用户（位置、IP、状态及 Ping 检测）</option>
+        </select>
+        <label for="user-password">密码（至少 8 个字符）</label>
+        <input id="user-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required />
+        <p class="user-error" id="user-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button-secondary" id="close-user-dialog" type="button">关闭</button>
+          <button class="button-primary" type="submit">添加用户</button>
+        </div>
+      </form>
+      <h3>已添加用户</h3>
+      <div class="user-list" id="user-list"></div>
+    </dialog>
+    <dialog class="connection-dialog" id="connection-dialog" aria-labelledby="connection-dialog-title">
+      <h2 id="connection-dialog-title">Windows 远程连接信息</h2>
+      <div class="connection-details">
+        <div><span>IP 地址和端口</span><output id="connection-ip"></output></div>
+        <div><span>用户名</span><output id="connection-username"></output></div>
+        <div><span>密码</span><output id="connection-password"></output></div>
+      </div>
+      <form method="dialog" class="dialog-actions">
+        <button class="button-secondary" id="connection-close" type="submit">关闭</button>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
